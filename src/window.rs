@@ -568,29 +568,31 @@ impl EditorWindow {
 
     fn save_tab(&self, tab: &DocumentTab, on_saved: Option<Box<dyn FnOnce()>>) {
         if let Some(path) = tab.path() {
-            match tab.save_to_path(&path) {
-                Ok(had_unmappable) => {
-                    self.refresh_status_and_title();
-                    let enc = tab.encoding().short_label();
-                    if had_unmappable {
-                        self.set_status(&format!(
-                            "Saved {} ({enc}) — warning: some characters were unmappable in {enc}",
-                            path.display()
-                        ));
-                    } else {
-                        self.set_status(&format!("Saved {} ({enc})", path.display()));
-                    }
-                    self.save_session();
-                    if let Some(cb) = on_saved {
-                        cb();
-                    }
-                }
-                Err(err) => {
-                    self.show_error("Could not save file", &format!("{err:#}"));
-                }
-            }
+            self.save_tab_to_path(tab, &path, on_saved);
         } else {
             self.show_save_as_dialog(tab, on_saved);
+        }
+    }
+
+    fn save_tab_to_path(
+        &self,
+        tab: &DocumentTab,
+        path: &Path,
+        on_saved: Option<Box<dyn FnOnce()>>,
+    ) {
+        match tab.save_to_path(path) {
+            Ok(()) => {
+                self.refresh_status_and_title();
+                let enc = tab.encoding().short_label();
+                self.set_status(&format!("Saved {} ({enc})", path.display()));
+                self.save_session();
+                if let Some(cb) = on_saved {
+                    cb();
+                }
+            }
+            Err(err) => {
+                self.show_error("Could not save file", &format!("{err:#}"));
+            }
         }
     }
 
@@ -616,29 +618,10 @@ impl EditorWindow {
         let on_saved = RefCell::new(on_saved);
         dialog.save(Some(&self.window), gio::Cancellable::NONE, move |res| {
             if let Ok(file) = res
-                && let Some(path) = file.path() {
-                    match tab.save_to_path(&path) {
-                        Ok(had_unmappable) => {
-                            this.refresh_status_and_title();
-                            let enc = tab.encoding().short_label();
-                            if had_unmappable {
-                                this.set_status(&format!(
-                                    "Saved {} ({enc}) — warning: some characters were unmappable in {enc}",
-                                    path.display()
-                                ));
-                            } else {
-                                this.set_status(&format!("Saved {} ({enc})", path.display()));
-                            }
-                            this.save_session();
-                            if let Some(cb) = on_saved.borrow_mut().take() {
-                                cb();
-                            }
-                        }
-                        Err(err) => {
-                            this.show_error("Could not save file", &format!("{err:#}"));
-                        }
-                    }
-                }
+                && let Some(path) = file.path()
+            {
+                this.save_tab_to_path(&tab, &path, on_saved.borrow_mut().take());
+            }
         });
     }
 
