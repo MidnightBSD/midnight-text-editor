@@ -1,7 +1,7 @@
 use crate::encoding::{LineEnding, TextEncoding, decode_auto, decode_with, encode_with};
 use crate::preferences::Preferences;
 use crate::session::TabSnapshot;
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use gtk4::prelude::*;
 use sourceview5::prelude::*;
 use std::cell::RefCell;
@@ -339,6 +339,10 @@ impl DocumentTab {
     }
 
     pub fn reopen_with_encoding(&self, encoding: TextEncoding) -> Result<bool> {
+        if self.is_modified() {
+            bail!("Save your changes before reopening with another encoding.");
+        }
+
         let path = self
             .meta
             .borrow()
@@ -348,13 +352,20 @@ impl DocumentTab {
         self.load_file(&path, Some(encoding), encoding)
     }
 
-    pub fn save_to_path(&self, path: &Path) -> Result<bool> {
+    pub fn save_to_path(&self, path: &Path) -> Result<()> {
         let text = self.text();
         let (encoding, line_ending) = {
             let meta = self.meta.borrow();
             (meta.encoding, meta.line_ending)
         };
         let encoded = encode_with(&text, encoding, line_ending);
+        if encoded.had_unmappable {
+            bail!(
+                "{} cannot represent some characters in this document. Choose UTF-8 or another compatible encoding and try again.",
+                encoding.display_name()
+            );
+        }
+
         fs::write(path, &encoded.bytes)
             .with_context(|| format!("Failed to write file '{}'", path.display()))?;
 
@@ -371,7 +382,7 @@ impl DocumentTab {
         }
 
         self.update_tab_header();
-        Ok(encoded.had_unmappable)
+        Ok(())
     }
 
     pub fn set_text_without_marking_modified(&self, text: &str) {
@@ -616,6 +627,71 @@ impl DocumentTab {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "requires a GTK display"]
+    fn encoding_actions_preserve_unsaved_edits() {
+        gtk4::init().expect("GTK display required for this test");
+
+        struct TestDir(PathBuf);
+        impl Drop for TestDir {
+            fn drop(&mut self) {
+                let _ = fs::remove_dir_all(&self.0);
+            }
+        }
+
+        let path = std::env::temp_dir().join(format!(
+            "midnight-text-editor-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos(),
+        ));
+        fs::create_dir(&path).unwrap();
+        let dir = TestDir(path);
+        let original = dir.0.join("original.txt");
+        let copy = dir.0.join("copy.txt");
+        let new = dir.0.join("new.txt");
+        fs::write(&original, b"original").unwrap();
+        fs::write(&copy, b"do not overwrite").unwrap();
+
+        let tab = DocumentTab::new_empty(1, "Untitled".into(), &Preferences::default());
+        tab.load_file(&original, Some(TextEncoding::Utf8), TextEncoding::Utf8)
+            .unwrap();
+        let edits = "original: 你";
+        tab.set_text_without_marking_modified(edits);
+        tab.mark_modified(true);
+        tab.set_encoding(TextEncoding::Iso8859_1);
+
+        for destination in [&original, &copy, &new] {
+            let err = tab.save_to_path(destination).unwrap_err();
+            assert!(err.to_string().contains("Choose UTF-8"));
+        }
+        assert_eq!(fs::read(&original).unwrap(), b"original");
+        assert_eq!(fs::read(&copy).unwrap(), b"do not overwrite");
+        assert!(!new.exists());
+
+        tab.reopen_with_encoding(TextEncoding::Utf8).unwrap_err();
+        assert_eq!(tab.text(), edits);
+        assert_eq!(tab.path().as_deref(), Some(original.as_path()));
+        assert_eq!(tab.encoding(), TextEncoding::Iso8859_1);
+        assert!(tab.is_modified());
+        let (snapshot, draft) = tab.snapshot(0);
+        assert!(snapshot.modified);
+        assert_eq!(draft.unwrap().1, edits);
+
+        tab.set_encoding(TextEncoding::Utf8);
+        tab.save_to_path(&original).unwrap();
+        assert_eq!(fs::read(&original).unwrap(), edits.as_bytes());
+        assert!(!tab.is_modified());
+        assert!(tab.snapshot(0).1.is_none());
+
+        fs::write(&original, [0xe9]).unwrap();
+        assert!(!tab.reopen_with_encoding(TextEncoding::Iso8859_1).unwrap());
+        assert_eq!(tab.text(), "é");
+        assert!(!tab.is_modified());
+    }
 
     #[test]
     fn detects_common_programming_languages_and_schemes() {
