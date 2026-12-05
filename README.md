@@ -47,3 +47,7 @@ cargo test
 | `Ctrl+,` | Open Preferences |
 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Increase / decrease / reset font size |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous tab |
+
+## License
+
+Licensed under the [BSD 2-Clause License](LICENSE).

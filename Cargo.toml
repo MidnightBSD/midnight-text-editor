@@ -2,6 +2,7 @@
 name = "midnight-text-editor"
 version = "0.1.0"
 edition = "2024"
+license = "BSD-2-Clause"
 description = "Midnight Text Editor — a native Rust text editor with syntax highlighting, multi-encoding support, tabs, session restore, and font preferences"
 
 [dependencies]
