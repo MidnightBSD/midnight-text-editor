@@ -1,0 +1,15 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Midnight Text Editor
+GenericName=Text Editor
+Comment=Edit text and source code files with syntax highlighting and multi-encoding support
+Exec=midnight-text-editor %F
+TryExec=midnight-text-editor
+Icon=accessories-text-editor
+Terminal=false
+StartupNotify=true
+StartupWMClass=org.midnight.TextEditor
+Categories=Utility;TextEditor;GTK;
+MimeType=text/plain;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-python;text/x-rust;text/javascript;application/javascript;text/html;text/css;application/json;application/xml;text/markdown;text/x-shellscript;application/x-shellscript;text/x-makefile;text/x-sql;application/x-yaml;application/toml;
+Keywords=text;editor;code;plain;source;utf8;

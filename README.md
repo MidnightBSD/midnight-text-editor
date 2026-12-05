@@ -32,6 +32,26 @@ Run tests:
 cargo test
 ```
 
+## Installing Desktop Entry
+
+Build and install the release binary and freedesktop `.desktop` file so Midnight Text Editor appears in desktop environment application menus:
+
+```sh
+cargo build --release
+mkdir -p ~/.local/bin ~/.local/share/applications
+install -m 755 target/release/midnight-text-editor ~/.local/bin/midnight-text-editor
+install -m 644 data/org.midnight.TextEditor.desktop ~/.local/share/applications/org.midnight.TextEditor.desktop
+update-desktop-database ~/.local/share/applications 2>/dev/null || true
+```
+
+For a system-wide installation (e.g., on MidnightBSD / FreeBSD / Linux):
+
+```sh
+install -m 755 target/release/midnight-text-editor /usr/local/bin/midnight-text-editor
+install -m 644 data/org.midnight.TextEditor.desktop /usr/local/share/applications/org.midnight.TextEditor.desktop
+update-desktop-database /usr/local/share/applications 2>/dev/null || true
+```
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
