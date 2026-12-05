@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c2951"/>
+      <stop offset="55%" stop-color="#121a36"/>
+      <stop offset="100%" stop-color="#0b1024"/>
+    </linearGradient>
+    <linearGradient id="gutterGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#192447"/>
+      <stop offset="100%" stop-color="#101833"/>
+    </linearGradient>
+    <linearGradient id="moonGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="penGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#64748b" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="0.8"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect x="12" y="10" width="104" height="108" rx="18" ry="18"/>
+    </clipPath>
+  </defs>
+
+  <!-- Subtle drop shadow -->
+  <rect x="12" y="14" width="104" height="108" rx="18" ry="18" fill="#050814" fill-opacity="0.45"/>
+
+  <!-- Main midnight document card -->
+  <g clip-path="url(#cardClip)">
+    <rect x="12" y="10" width="104" height="108" fill="url(#bgGrad)"/>
+
+    <!-- Top subtle tab / header bar -->
+    <rect x="12" y="10" width="104" height="22" fill="#233261" fill-opacity="0.72"/>
+    <rect x="12" y="31" width="104" height="1.5" fill="#3b4f8c" fill-opacity="0.6"/>
+
+    <!-- Active tab pill in top bar -->
+    <rect x="20" y="15" width="38" height="12" rx="4" fill="#131c3a"/>
+    <circle cx="27" cy="21" r="2.2" fill="#38bdf8"/>
+    <rect x="33" y="19.5" width="19" height="3" rx="1.5" fill="#cbd5e1" fill-opacity="0.85"/>
+    <!-- Inactive tab hint -->
+    <rect x="63" y="19.5" width="16" height="3" rx="1.5" fill="#94a3b8" fill-opacity="0.45"/>
+
+    <!-- Left line-number gutter -->
+    <rect x="12" y="32.5" width="22" height="85.5" fill="url(#gutterGrad)"/>
+    <rect x="33.5" y="32.5" width="1.2" height="85.5" fill="#33457d" fill-opacity="0.55"/>
+
+    <!-- Current line highlight band -->
+    <rect x="12" y="54" width="104" height="13" fill="#2a3c74" fill-opacity="0.48"/>
+
+    <!-- Gutter line number markers -->
+    <rect x="19" y="42.5" width="8" height="3.2" rx="1.6" fill="#64748b"/>
+    <rect x="19" y="59" width="8" height="3.2" rx="1.6" fill="#93c5fd"/>
+    <rect x="19" y="75.5" width="8" height="3.2" rx="1.6" fill="#64748b"/>
+    <rect x="19" y="92" width="8" height="3.2" rx="1.6" fill="#64748b"/>
+
+    <!-- Syntax-highlighted code lines -->
+    <!-- Line 1: keyword + identifier -->
+    <rect x="42" y="42" width="16" height="4.4" rx="2.2" fill="#c084fc"/>
+    <rect x="62" y="42" width="24" height="4.4" rx="2.2" fill="#38bdf8"/>
+
+    <!-- Line 2 (active line): indented call + string + cursor -->
+    <rect x="48" y="58.5" width="14" height="4.4" rx="2.2" fill="#60a5fa"/>
+    <rect x="66" y="58.5" width="26" height="4.4" rx="2.2" fill="#34d399"/>
+    <rect x="95" y="56.5" width="2.5" height="8.4" rx="1.2" fill="#f8fafc"/>
+
+    <!-- Line 3: indented expression -->
+    <rect x="48" y="75" width="20" height="4.4" rx="2.2" fill="#f472b6"/>
+    <rect x="72" y="75" width="15" height="4.4" rx="2.2" fill="#fbbf24"/>
+
+    <!-- Line 4: closing token -->
+    <rect x="42" y="91.5" width="12" height="4.4" rx="2.2" fill="#94a3b8"/>
+    <rect x="58" y="91.5" width="18" height="4.4" rx="2.2" fill="#38bdf8" fill-opacity="0.7"/>
+  </g>
+
+  <!-- Crisp outer border -->
+  <rect x="12" y="10" width="104" height="108" rx="18" ry="18" fill="none" stroke="url(#borderGrad)" stroke-width="2"/>
+
+  <!-- Midnight crescent moon badge (top right) -->
+  <g transform="translate(88, 13)">
+    <circle cx="15" cy="15" r="15" fill="#0f1733" stroke="#3b4f8c" stroke-width="1.6"/>
+    <!-- Crescent moon -->
+    <path d="M18.2 7.2 A8.2 8.2 0 1 0 22.8 19.6 A6.6 6.6 0 1 1 18.2 7.2 Z" fill="url(#moonGrad)"/>
+    <!-- Two small twinkling stars -->
+    <circle cx="21.5" cy="11.2" r="1.2" fill="#fef3c7"/>
+    <circle cx="24.2" cy="14.5" r="0.85" fill="#fde68a"/>
+  </g>
+
+  <!-- Crisp pen/nib accent (bottom right, angled naturally for writing) -->
+  <g transform="translate(76, 74) rotate(40 20 20)">
+    <rect x="13" y="4" width="14" height="24" rx="3" fill="url(#penGrad)" stroke="#0b1024" stroke-width="1.6"/>
+    <rect x="13" y="4" width="14" height="5.5" rx="2" fill="#93c5fd"/>
+    <polygon points="13,28 27,28 20,40" fill="#e2e8f0" stroke="#0b1024" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="17.8,36 22.2,36 20,40" fill="#0f172a"/>
+  </g>
+</svg>

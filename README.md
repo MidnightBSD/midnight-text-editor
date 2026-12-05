@@ -32,16 +32,18 @@ Run tests:
 cargo test
 ```
 
-## Installing Desktop Entry
+## Installing Desktop Entry & Icon
 
-Build and install the release binary and freedesktop `.desktop` file so Midnight Text Editor appears in desktop environment application menus:
+Build and install the release binary, custom SVG icon, and freedesktop `.desktop` file so Midnight Text Editor appears in desktop environment application menus:
 
 ```sh
 cargo build --release
-mkdir -p ~/.local/bin ~/.local/share/applications
+mkdir -p ~/.local/bin ~/.local/share/applications ~/.local/share/icons/hicolor/scalable/apps
 install -m 755 target/release/midnight-text-editor ~/.local/bin/midnight-text-editor
 install -m 644 data/org.midnight.TextEditor.desktop ~/.local/share/applications/org.midnight.TextEditor.desktop
+install -m 644 data/icons/hicolor/scalable/apps/org.midnight.TextEditor.svg ~/.local/share/icons/hicolor/scalable/apps/org.midnight.TextEditor.svg
 update-desktop-database ~/.local/share/applications 2>/dev/null || true
+gtk4-update-icon-cache -f -t ~/.local/share/icons/hicolor 2>/dev/null || true
 ```
 
 For a system-wide installation (e.g., on MidnightBSD / FreeBSD / Linux):
@@ -49,7 +51,9 @@ For a system-wide installation (e.g., on MidnightBSD / FreeBSD / Linux):
 ```sh
 install -m 755 target/release/midnight-text-editor /usr/local/bin/midnight-text-editor
 install -m 644 data/org.midnight.TextEditor.desktop /usr/local/share/applications/org.midnight.TextEditor.desktop
+install -m 644 data/icons/hicolor/scalable/apps/org.midnight.TextEditor.svg /usr/local/share/icons/hicolor/scalable/apps/org.midnight.TextEditor.svg
 update-desktop-database /usr/local/share/applications 2>/dev/null || true
+gtk4-update-icon-cache -f -t /usr/local/share/icons/hicolor 2>/dev/null || true
 ```
 
 ## Keyboard Shortcuts

@@ -97,8 +97,13 @@ impl EditorWindow {
         let session_store = SessionStore::default();
         let saved_session = session_store.load();
 
-        // Install base application CSS + dynamic font CSS
+        // Install base application CSS + dynamic font CSS + local icon search path
         if let Some(display) = gtk4::gdk::Display::default() {
+            let icon_theme = gtk4::IconTheme::for_display(&display);
+            let local_icons = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/icons");
+            if local_icons.is_dir() {
+                icon_theme.add_search_path(&local_icons);
+            }
             let base_provider = gtk4::CssProvider::new();
             base_provider.load_from_data(APP_CSS);
             gtk4::style_context_add_provider_for_display(
@@ -121,6 +126,7 @@ impl EditorWindow {
         let window = gtk4::ApplicationWindow::builder()
             .application(app)
             .title("Midnight Text Editor")
+            .icon_name("org.midnight.TextEditor")
             .default_width(saved_session.window_width.max(640))
             .default_height(saved_session.window_height.max(420))
             .build();
